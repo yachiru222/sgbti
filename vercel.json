@@ -1,0 +1,16 @@
+{
+  "version": 2,
+  "name": "sgbti",
+  "builds": [
+    {
+      "src": "sgbti.html",
+      "use": "@vercel/static"
+    }
+  ],
+  "routes": [
+    {
+      "src": "/",
+      "dest": "/sgbti.html"
+    }
+  ]
+}

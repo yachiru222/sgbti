@@ -1,0 +1,8 @@
+{
+  "name": "sgbti",
+  "version": "1.0.0",
+  "description": "SGBTI - 神棍人格测试",
+  "scripts": {
+    "start": "npx serve ."
+  }
+}

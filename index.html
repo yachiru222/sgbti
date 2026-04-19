@@ -1,0 +1,1300 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SGBTI - 神棍人格测试</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            color: #fff;
+            overflow-x: hidden;
+        }
+        
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .home-page {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            flex: 1;
+            text-align: center;
+            animation: fadeIn 0.8s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .logo {
+            font-size: 4rem;
+            font-weight: bold;
+            background: linear-gradient(45deg, #ffd700, #ff6b6b, #4ecdc4, #ffd700);
+            background-size: 300% 300%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: gradient 3s ease infinite;
+            margin-bottom: 10px;
+        }
+        
+        @keyframes gradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            color: #a0a0a0;
+            margin-bottom: 30px;
+        }
+        
+        .description {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+        }
+        
+        .description h3 {
+            color: #ffd700;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+        }
+        
+        .description p {
+            line-height: 1.8;
+            color: #d0d0d0;
+            font-size: 0.95rem;
+        }
+        
+        .description .highlight {
+            color: #ff6b6b;
+            font-weight: bold;
+        }
+        
+        .qr-section {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .qr-section h3 {
+            color: #4ecdc4;
+            margin-bottom: 15px;
+            font-size: 1rem;
+        }
+        
+        .qr-placeholder {
+            width: 150px;
+            height: 150px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #888;
+            font-size: 0.8rem;
+            cursor: pointer;
+            overflow: hidden;
+        }
+        
+        .start-btn {
+            background: linear-gradient(45deg, #ff6b6b, #ffd700);
+            border: none;
+            padding: 18px 60px;
+            border-radius: 30px;
+            color: #1a1a2e;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 20px;
+        }
+        
+        .start-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 30px rgba(255, 107, 107, 0.4);
+        }
+        
+        .view-types-btn {
+            background: transparent;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            padding: 12px 30px;
+            border-radius: 25px;
+            color: #fff;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .view-types-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.5);
+        }
+        
+        .quiz-page {
+            display: none;
+            flex-direction: column;
+            flex: 1;
+        }
+        
+        .progress-bar {
+            background: rgba(255, 255, 255, 0.1);
+            height: 6px;
+            border-radius: 3px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            background: linear-gradient(90deg, #ff6b6b, #ffd700);
+            height: 100%;
+            border-radius: 3px;
+            transition: width 0.3s ease;
+        }
+        
+        .progress-text {
+            text-align: center;
+            color: #888;
+            font-size: 0.85rem;
+            margin-top: 8px;
+            margin-bottom: 20px;
+        }
+        
+        .question-container {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        
+        .question-number {
+            color: #ffd700;
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+        }
+        
+        .question-text {
+            font-size: 1.3rem;
+            line-height: 1.6;
+            margin-bottom: 30px;
+        }
+        
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .option {
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            padding: 18px 20px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+        }
+        
+        .option:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 215, 0, 0.5);
+        }
+        
+        .option.selected {
+            background: rgba(255, 215, 0, 0.2);
+            border-color: #ffd700;
+        }
+        
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+        }
+        
+        .nav-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            padding: 12px 25px;
+            border-radius: 25px;
+            color: #fff;
+            cursor: pointer;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-btn:hover:not(:disabled) {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        
+        .nav-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+        
+        .result-page {
+            display: none;
+            flex-direction: column;
+            flex: 1;
+            animation: fadeIn 0.8s ease;
+        }
+        
+        .result-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 24px;
+            padding: 35px;
+            margin-bottom: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .result-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #ff6b6b, #ffd700, #4ecdc4);
+        }
+        
+        .result-type {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #ffd700;
+            margin-bottom: 5px;
+        }
+        
+        .result-english {
+            font-size: 1rem;
+            color: #888;
+            margin-bottom: 15px;
+            font-style: italic;
+        }
+        
+        .result-match {
+            display: inline-block;
+            background: linear-gradient(45deg, #ff6b6b, #ffd700);
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-weight: bold;
+            color: #1a1a2e;
+            margin-bottom: 25px;
+        }
+        
+        .result-desc {
+            line-height: 2;
+            color: #d0d0d0;
+            font-size: 1rem;
+            text-align: left;
+        }
+        
+        .result-desc p {
+            margin-bottom: 15px;
+        }
+
+        .result-qr-section {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            text-align: center;
+        }
+
+        .result-qr-section h3 {
+            color: #4ecdc4;
+            margin-bottom: 15px;
+            font-size: 1rem;
+        }
+
+        .result-qr-section p {
+            color: #888;
+            font-size: 0.85rem;
+            margin-top: 10px;
+        }
+        
+        .share-section {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            text-align: center;
+        }
+        
+        .share-section h3 {
+            color: #4ecdc4;
+            margin-bottom: 15px;
+        }
+        
+        .share-section p {
+            color: #888;
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+        }
+        
+        .btn-group {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        .share-btn {
+            background: linear-gradient(45deg, #4ecdc4, #44a3aa);
+            border: none;
+            padding: 12px 25px;
+            border-radius: 25px;
+            color: #fff;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .share-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .copy-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            padding: 12px 25px;
+            border-radius: 25px;
+            color: #fff;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .copy-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        
+        .footer {
+            text-align: center;
+            color: #666;
+            font-size: 0.8rem;
+            margin-top: auto;
+            padding-top: 20px;
+        }
+        
+        .types-page {
+            display: none;
+            flex-direction: column;
+            flex: 1;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .types-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        
+        .type-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 20px 15px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+        
+        .type-card:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateY(-3px);
+        }
+        
+        .type-card h4 {
+            color: #ffd700;
+            margin-bottom: 5px;
+            font-size: 1rem;
+        }
+        
+        .type-card .type-en {
+            color: #888;
+            font-size: 0.75rem;
+            font-style: italic;
+        }
+        
+        .back-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            color: #fff;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: auto;
+        }
+        
+        .back-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        
+        .type-detail-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 1000;
+            padding: 20px;
+            overflow-y: auto;
+        }
+        
+        .type-detail-content {
+            max-width: 600px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 30px;
+            margin-top: 50px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .close-modal {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            color: #fff;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 100px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.8);
+            color: #fff;
+            padding: 12px 24px;
+            border-radius: 25px;
+            font-size: 0.9rem;
+            z-index: 2000;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            pointer-events: none;
+        }
+
+        .toast.show {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 首页 -->
+        <div class="home-page" id="homePage">
+            <div class="logo">SGBTI</div>
+            <div class="subtitle">神棍人格测试</div>
+            
+            <div class="description">
+                <h3>🔮 测试说明</h3>
+                <p>这是一个<span class="highlight">纯属娱乐</span>的恶搞测试，灵感来源于MBTI和网络上流行的SBTI测试。</p>
+                <p style="margin-top: 10px;">通过25道与玄学、宗教、算命、天文相关的题目，测出你在玄学圈的「神棍人格类型」。</p>
+                <p style="margin-top: 10px;">结果包括16种类型：大法官、丹道高人、出马仙、俄罗斯道协会长、道媛、中二、教主、色鬼、疯水大师、港台大师、南传、正坛正教、东华灵宝、真正的手艺人、术数大家、天文历法博士、养蛊大师、韭菜...</p>
+                <p style="margin-top: 10px; color: #888;">⚠️ 本测试仅供娱乐，请勿对号入座，如有雷同，纯属巧合。</p>
+            </div>
+            
+            <div class="qr-section">
+                <h3>📱 关注小红书</h3>
+                <div class="qr-placeholder" id="qrPlaceholder" style="padding:10px;background:#fff;">
+                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=xiaohongshu://user/profile/42158711398" alt="小红书二维码" style="width:100%;height:100%;object-fit:contain;border-radius:8px;">
+                </div>
+            </div>
+            
+            <button class="start-btn" onclick="startQuiz()">开始测试</button>
+            <button class="view-types-btn" onclick="showTypes()">查看全部类型</button>
+            
+            <div class="footer">
+                <p>小红书：蛐蛐观察日记</p>
+                <p style="margin-top: 5px;">仅供娱乐 · 请勿当真</p>
+            </div>
+        </div>
+        
+        <!-- 测试页面 -->
+        <div class="quiz-page" id="quizPage">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <div class="progress-text" id="progressText">1 / 25</div>
+            
+            <div class="question-container">
+                <div class="question-number" id="questionNumber">问题 1</div>
+                <div class="question-text" id="questionText"></div>
+                <div class="options" id="optionsContainer"></div>
+            </div>
+            
+            <div class="nav-buttons">
+                <button class="nav-btn" id="prevBtn" onclick="prevQuestion()">上一题</button>
+                <button class="nav-btn" id="nextBtn" onclick="nextQuestion()" disabled>下一题</button>
+            </div>
+        </div>
+        
+        <!-- 结果页面 -->
+        <div class="result-page" id="resultPage">
+            <div class="result-card">
+                <div class="result-type" id="resultType"></div>
+                <div class="result-english" id="resultEnglish"></div>
+                <div class="result-match" id="resultMatch"></div>
+                <div class="result-desc" id="resultDesc"></div>
+            </div>
+
+            <div class="result-qr-section">
+                <h3>📱 扫码关注小红书</h3>
+                <div class="qr-placeholder" style="padding:10px;background:#fff;width:120px;height:120px;">
+                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=xiaohongshu://user/profile/42158711398" alt="小红书二维码" style="width:100%;height:100%;object-fit:contain;border-radius:8px;">
+                </div>
+                <p>更多精彩内容，尽在「蛐蛐观察日记」</p>
+            </div>
+            
+            <div class="share-section">
+                <h3>🎉 分享你的神棍人格</h3>
+                <p>测出我是「<span id="shareType"></span>」，快来测测你是什么神棍类型！</p>
+                <div class="btn-group">
+                    <button class="share-btn" onclick="shareResult()">分享给朋友</button>
+                    <button class="copy-btn" onclick="copyLink()">复制链接</button>
+                </div>
+            </div>
+            
+            <div class="btn-group" style="margin-bottom: 20px;">
+                <button class="view-types-btn" onclick="showTypes()">查看全部类型</button>
+                <button class="view-types-btn" onclick="restartQuiz()">重新测试</button>
+            </div>
+            
+            <div class="footer">
+                <p>小红书：蛐蛐观察日记</p>
+                <p style="margin-top: 5px;">仅供娱乐 · 请勿当真</p>
+            </div>
+        </div>
+        
+        <!-- 类型列表页面 -->
+        <div class="types-page" id="typesPage">
+            <h2 style="text-align: center; margin-bottom: 25px; color: #ffd700;">16种神棍人格类型</h2>
+            <div class="types-grid" id="typesGrid"></div>
+            <button class="back-btn" onclick="goBack()">返回</button>
+        </div>
+        
+        <!-- 类型详情弹窗 -->
+        <div class="type-detail-modal" id="typeDetailModal">
+            <div class="type-detail-content">
+                <h2 id="detailTitle" style="color: #ffd700; margin-bottom: 10px;"></h2>
+                <div id="detailEnglish" style="color: #888; margin-bottom: 20px; font-style: italic;"></div>
+                <div id="detailDesc" style="line-height: 1.8; color: #d0d0d0;"></div>
+                <button class="close-modal" onclick="closeModal()">关闭</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // 题目数据 - 降低丹道高人(dadao)的出现概率
+        const questions = [
+            {
+                text: "你是如何入坑玄学的？",
+                options: [
+                    { text: "被朋友/家人带入坑", scores: { chuma: 2, zhonger: 1, jiucai: 1 } },
+                    { text: "自己看书/网上学习", scores: { shushu: 2, tianwen: 1, zhonger: 1 } },
+                    { text: "遇到灵异事件后入坑", scores: { chuma: 2, zhengtan: 1, nanchuan: 1 } },
+                    { text: "纯粹好奇/觉得好玩", scores: { jiucai: 2, zhonger: 1, daoyuan: 1 } }
+                ]
+            },
+            {
+                text: "你的朋友圈主要内容是什么？",
+                options: [
+                    { text: "每日运势/命理知识", scores: { shushu: 2, tianwen: 1, jiaozhu: 1 } },
+                    { text: "自拍+玄学文案", scores: { daoyuan: 3, segui: 1 } },
+                    { text: "转发各种玄学文章", scores: { chuma: 2, zhonger: 1, nanchuan: 1 } },
+                    { text: "几乎不发朋友圈", scores: { shoushi: 2, dadao: 1, zhengtan: 1 } }
+                ]
+            },
+            {
+                text: "遇到灵异事件，你的第一反应是？",
+                options: [
+                    { text: "兴奋，终于来活了", scores: { chuma: 2, zhengtan: 1, nanchuan: 1 } },
+                    { text: "先分析是真是假", scores: { shushu: 2, tianwen: 1, fengshui: 1 } },
+                    { text: "发朋友圈炫耀", scores: { daoyuan: 2, jiaozhu: 1, zhonger: 1 } },
+                    { text: "关我屁事，继续睡觉", scores: { dafaguan: 2, dadao: 1 } }
+                ]
+            },
+            {
+                text: "你的理想生活状态是？",
+                options: [
+                    { text: "隐居山林，修道成仙", scores: { dadao: 2, shoushi: 1 } },
+                    { text: "开宗立派，弟子满天下", scores: { jiaozhu: 3, zhengtan: 1 } },
+                    { text: "靠玄学年入百万", scores: { gangtai: 2, chuma: 1, daoyuan: 1 } },
+                    { text: "成为学术权威，著书立说", scores: { tianwen: 3, shushu: 1 } }
+                ]
+            },
+            {
+                text: "你如何看待科学和玄学的关系？",
+                options: [
+                    { text: "科学解释不了的就是玄学", scores: { zhonger: 2, chuma: 1 } },
+                    { text: "玄学是更高维度的科学", scores: { jiaozhu: 2, tianwen: 1 } },
+                    { text: "两者井水不犯河水", scores: { shushu: 2, shoushi: 1 } },
+                    { text: "科学算个屁，玄学才是真理", scores: { dafaguan: 2, zhengtan: 1, nanchuan: 1 } }
+                ]
+            },
+            {
+                text: "你最喜欢的玄学相关影视/动漫是？",
+                options: [
+                    { text: "《一人之下》", scores: { zhonger: 3, jiucai: 1 } },
+                    { text: "《僵尸先生》系列", scores: { nanchuan: 2, zhengtan: 1, chuma: 1 } },
+                    { text: "《封神榜》", scores: { donghua: 2, zhengtan: 1, zhonger: 1 } },
+                    { text: "不看这些，只看古籍", scores: { tianwen: 2, shushu: 1, shoushi: 1 } }
+                ]
+            },
+            {
+                text: "你在玄学群里的角色通常是？",
+                options: [
+                    { text: "群主/管理员", scores: { jiaozhu: 2, dafaguan: 1 } },
+                    { text: "潜水窥屏", scores: { segui: 2, chuma: 1 } },
+                    { text: "挑事引战", scores: { yanggu: 3, dafaguan: 1 } },
+                    { text: "答疑解惑的大佬", scores: { shushu: 2, tianwen: 1, shoushi: 1 } }
+                ]
+            },
+            {
+                text: "有人质疑你的水平，你会？",
+                options: [
+                    { text: "晒出证书/师承", scores: { gangtai: 2, zhengtan: 1, donghua: 1 } },
+                    { text: "现场断事，用实力说话", scores: { shushu: 2, chuma: 1, fengshui: 1 } },
+                    { text: "骂回去，然后拉黑", scores: { dafaguan: 3, yanggu: 1 } },
+                    { text: "不与傻瓜论短长", scores: { dadao: 2, shoushi: 1, tianwen: 1 } }
+                ]
+            },
+            {
+                text: "你如何看待拜师学艺？",
+                options: [
+                    { text: "必须拜名师，有师承才正统", scores: { zhengtan: 2, donghua: 1, nanchuan: 1 } },
+                    { text: "自学成才，无师自通", scores: { shushu: 2, zhonger: 1, tianwen: 1 } },
+                    { text: "到处拜师，集百家之长", scores: { chuma: 2, gangtai: 1, jiucai: 2 } },
+                    { text: "我就是师，让别人拜我", scores: { jiaozhu: 3, dadao: 1 } }
+                ]
+            },
+            {
+                text: "你的网名/昵称风格是？",
+                options: [
+                    { text: "XX道人/XX居士", scores: { dadao: 2, shushu: 1, zhengtan: 1 } },
+                    { text: "XX大师/XX老师", scores: { gangtai: 2, jiaozhu: 1, fengshui: 1 } },
+                    { text: "古风诗意型", scores: { daoyuan: 2, zhonger: 1, donghua: 1 } },
+                    { text: "普通网名，看不出玄学属性", scores: { shoushi: 2, tianwen: 1, segui: 1 } }
+                ]
+            },
+            {
+                text: "你如何看待符咒法术？",
+                options: [
+                    { text: "画符是基本功，必须精通", scores: { nanchuan: 3, zhengtan: 1, donghua: 1 } },
+                    { text: "心诚则灵，重在意念", scores: { dadao: 2, chuma: 1 } },
+                    { text: "心理暗示作用更大", scores: { shushu: 2, tianwen: 1 } },
+                    { text: "花里胡哨，不如直接算命", scores: { shushu: 1, dafaguan: 1 } }
+                ]
+            },
+            {
+                text: "你最常使用的玄学工具是？",
+                options: [
+                    { text: "手机排盘APP", scores: { shushu: 2, chuma: 1, zhonger: 1 } },
+                    { text: "罗盘", scores: { fengshui: 3, shoushi: 1 } },
+                    { text: "铜钱/龟壳", scores: { shushu: 2, zhengtan: 1, nanchuan: 1 } },
+                    { text: "什么都不用，靠灵感", scores: { chuma: 2, jiaozhu: 1 } }
+                ]
+            },
+            {
+                text: "你如何看待算命收费？",
+                options: [
+                    { text: "知识付费，天经地义", scores: { gangtai: 2, jiaozhu: 1, fengshui: 1 } },
+                    { text: "随缘给，不给也行", scores: { dadao: 2, shoushi: 1, chuma: 1 } },
+                    { text: "看对方经济条件定价", scores: { shushu: 2, daoyuan: 1 } },
+                    { text: "免费算，积累功德", scores: { zhengtan: 2, nanchuan: 1, tianwen: 1 } }
+                ]
+            },
+            {
+                text: "你在道观/寺庙里的行为是？",
+                options: [
+                    { text: "见神就拜，一个不落", scores: { chuma: 2, nanchuan: 2, zhonger: 1 } },
+                    { text: "只拜自己信仰的", scores: { zhengtan: 2, dadao: 1, donghua: 1 } },
+                    { text: "观察建筑风水布局", scores: { fengshui: 3, tianwen: 1 } },
+                    { text: "吐槽商业化太严重", scores: { dafaguan: 2, shushu: 1 } }
+                ]
+            },
+            {
+                text: "你如何看待「出马仙」？",
+                options: [
+                    { text: "正统法门，值得尊重", scores: { chuma: 3, zhengtan: 1 } },
+                    { text: "旁门左道，不登大雅", scores: { zhengtan: 2, dadao: 1, shushu: 1 } },
+                    { text: "都是骗子，没有真的", scores: { dafaguan: 2, tianwen: 1 } },
+                    { text: "不了解，不评价", scores: { shoushi: 2, fengshui: 1 } }
+                ]
+            },
+            {
+                text: "你的玄学知识主要来自？",
+                options: [
+                    { text: "古籍经典，原著原文", scores: { tianwen: 3, shushu: 2, zhengtan: 1 } },
+                    { text: "网络课程/视频", scores: { zhonger: 2, chuma: 1, jiaozhu: 1 } },
+                    { text: "师父口传心授", scores: { donghua: 2, zhengtan: 1, nanchuan: 1 } },
+                    { text: "自己实践摸索", scores: { shushu: 2, shoushi: 1, dadao: 1 } }
+                ]
+            },
+            {
+                text: "你如何看待「末法时代」这个说法？",
+                options: [
+                    { text: "深信不疑，所以要抓紧修行", scores: { zhengtan: 2, donghua: 1 } },
+                    { text: "时代变了，玄学也要与时俱进", scores: { jiaozhu: 2, gangtai: 1, zhonger: 1 } },
+                    { text: "无稽之谈，每个时代都这么说", scores: { tianwen: 2, shushu: 1, dafaguan: 1 } },
+                    { text: "不关心，修好自己的就行", scores: { shoushi: 2, fengshui: 1 } }
+                ]
+            },
+            {
+                text: "你最喜欢的玄学话题是？",
+                options: [
+                    { text: "命理八字/紫微斗数", scores: { shushu: 3, tianwen: 1 } },
+                    { text: "风水堪舆/阳宅阴宅", scores: { fengshui: 3, shoushi: 1 } },
+                    { text: "灵异事件/鬼故事", scores: { chuma: 2, zhonger: 1, nanchuan: 1 } },
+                    { text: "修炼养生/内丹术", scores: { dadao: 2, zhengtan: 1 } }
+                ]
+            },
+            {
+                text: "你在玄学圈的人脉情况是？",
+                options: [
+                    { text: "认识很多大佬，人脉广泛", scores: { jiaozhu: 2, gangtai: 1, chuma: 1 } },
+                    { text: "只认识几个志同道合的朋友", scores: { shushu: 2, dadao: 1, shoushi: 1 } },
+                    { text: "独来独往，不需要人脉", scores: { dafaguan: 2, tianwen: 1 } },
+                    { text: "到处加群，但都不熟", scores: { yanggu: 2, zhonger: 1, jiucai: 1 } }
+                ]
+            },
+            {
+                text: "如果玄学不能带来任何实际利益，你还会坚持吗？",
+                options: [
+                    { text: "当然，这是信仰", scores: { zhengtan: 2, donghua: 1 } },
+                    { text: "可能会减少投入", scores: { shushu: 2, fengshui: 1, shoushi: 1 } },
+                    { text: "那还玩个屁", scores: { dafaguan: 2, gangtai: 1, chuma: 1 } },
+                    { text: "会换个能赚钱的领域", scores: { jiaozhu: 2, daoyuan: 1 } }
+                ]
+            },
+            {
+                text: "你在玄学上花过多少钱？",
+                options: [
+                    { text: "几千块，买书买课", scores: { shushu: 2, zhonger: 1, tianwen: 1 } },
+                    { text: "几万块，拜师学艺", scores: { zhengtan: 2, donghua: 1, nanchuan: 1 } },
+                    { text: "十几万，各种法器符咒", scores: { chuma: 2, nanchuan: 1, jiucai: 3 } },
+                    { text: "基本不花钱，白嫖党", scores: { dafaguan: 2, shoushi: 1 } }
+                ]
+            },
+            {
+                text: "用一句话形容你在玄学圈的定位？",
+                options: [
+                    { text: "我就是真理的化身", scores: { dafaguan: 3, jiaozhu: 1 } },
+                    { text: "默默耕耘的手艺人", scores: { shoushi: 3, shushu: 1, tianwen: 1 } },
+                    { text: "与时俱进的创新者", scores: { gangtai: 2, jiaozhu: 1, zhonger: 1 } },
+                    { text: "游戏人间的逍遥客", scores: { dadao: 2, chuma: 1, segui: 1 } }
+                ]
+            }
+        ];
+
+        // 结果类型定义 - 优化英文名，新增韭菜类型
+        const resultTypes = {
+            dafaguan: {
+                name: "大法官",
+                english: "Keyboard Judge (KBJ) - 键盘判官",
+                desc: `<p><strong>人格画像：</strong></p>
+                <p>你是玄学圈的「网络判官」，键盘就是你的法器。虽然可能连《周易》都没读完，但丝毫不影响你在网上指点江山、激扬文字。遇到不同观点就扣帽子、贴标签，「你这是迷信」「你那个是伪科学」「我师父说...」是你的口头禅。</p>
+                <p><strong>典型特征：</strong></p>
+                <p>• 头像通常是动漫角色或风景照，昵称带「真人」「道长」等字样<br>
+                • 擅长用「我研究玄学X年」来压人，但经不起追问<br>
+                • 活跃于各个玄学群，以「纠正他人错误认知」为己任<br>
+                • 现实中可能是个连房租都交不起的社畜</p>
+                <p><strong>给你的建议：</strong></p>
+                <p>少点戾气，多点学习。玄学不是吵架吵出来的，真正的修为体现在待人接物上，而不是键盘上的胜负。</p>`
+            },
+            dadao: {
+                name: "丹道高人",
+                english: "Couch Alchemist (CA) - 沙发炼丹师",
+                desc: `<p><strong>人格画像：</strong></p>
+                <p>你沉浸在龙虎铅汞的世界里，张口闭口「金丹大道」「性命双修」。你的书架上摆满了《悟真篇》《周易参同契》，手机里存着各种「秘传功法」。然而现实是——你可能已经三个月没下楼了，「筑基」筑成了腰椎间盘突出。</p>
+                <p><strong>典型特征：</strong></p>
+                <p>• 朋友圈经常发打坐、练功的照片<br>
+                • 坚信「百日筑基」「十月怀胎」的修炼时间表<br>
+                • 对各种「丹道秘诀」如数家珍，但身体可能还不如跳广场舞的大爷<br>
+                • 认为现代科学解释不了丹道的玄妙</p>
+                <p><strong>给你的建议：</strong></p>
+                <p>修身先修心，修道先修德。与其追求虚无缥缈的「长生」，不如先把身体锻炼好，把日子过好。真正的道，在柴米油盐中。</p>`
+            },
+            chuma: {
+                name: "出马仙",
+                english: "Always-On Medium (AOM) - 24小时在线仙",
+                desc: `<p><strong>人格画像：</strong></p>
+                <p>你是「仙家」在人间的代言人，身上带着「缘分」。创业失败？出马！感情不顺？出马！身体不适？还是出马！你的世界里没有解决不了的问题，只有还没请下来的仙家。虽然可能连保家仙和出马仙的区别都说不清楚，但丝毫不影响你「立堂口」的决心。</p>
+                <p><strong>典型特征：</strong></p>
+                <p>• 说话经常带「老仙家说...」「我身上这位说...」<br>
+                • 家里可能有各种红布、香炉、堂单<br>
+                • 认为自己是「天选之人」，带有特殊使命<br>
+                • 经常「打哈欠」「流眼泪」，说是仙家上身</p>
+                <p><strong>给你的建议：</strong></p>
+                <p>真正的「仙缘」是让你行善积德，不是让你逃避现实。遇到问题先想办法解决，别把「出马」当成万能借口。小心被骗，这个圈子水很深。</p>`
+            },
+            eluosi: {
+                name: "俄罗斯道协会长",
+                english: "Overseas Paper Tiger (OPT) - 海外纸老虎",
+                desc: `<p><strong>人格画像：</strong></p>
+                <p>你是玄学界的「出海先锋」，华夏大地容不下你的才华，于是你把目光投向了海外。俄罗斯道协、美国易经学会、欧洲风水协会...你的头衔可能比你的实际本事更响亮。虽然可能连俄语都不会说，但「国际认证」的证书你有一大堆。</p>
+                <p><strong>典型特征：</strong></p>
+                <p>• 名片上印满了各种「国际」头衔<br>
+                • 喜欢说「我在国外讲学的时候...」<br>
+                • 擅长包装自己，PPT做得比卦算得准<br>
+                • 收费比国内同行贵三倍，因为「有国际背景」</p>
+                <p><strong>给你的建议：</strong></p>
+                <p>真金不怕火炼，头衔再多也不如真本事。与其花心思包装，不如踏踏实实修炼。记住，骗子才需要那么多光环。</p>`
+            },
+            daoyuan: {
+                name: "道媛",
+                english: "Taoist Influencer (TI) - 道系网红",
+                desc: `<p><strong>人格画像：</strong></p>
+                <p>你是玄学圈的「颜值担当」，道袍是你的战袍，道观是你的摄影棚。你的小红书/抖音里全是穿着道服的美照，配着「清心寡欲」「道法自然」的文案。虽然可能连《道德经》都没读完，但你的粉丝数比真道士多十倍。</p>
+                <p><strong>典型特征：</strong></p>
+                <p>• 精通道教风穿搭，道袍、发簪、拂尘一样不少<br>
+                • 照片滤镜必须到位，仙气飘飘<br>
+                • 文案充满「禅意」，但经不起推敲<br>
+                • 评论区永远有人在喊「姐姐好美」「求联系方式」</p>
+                <p><strong>给你的建议：</strong></p>
+                <p>美没有错，但如果只有美，那就是花瓶。既然选择了这个标签，不妨真的去读读经典，了解一下自己穿的是什么。否则被拆穿的时候会很尴尬。</p>`
+            },
+            zhonger: {
+                name: "中二",
+                english: "Anime Cultivator (AC) - 二次元修仙者",
+                desc: `<p><strong>人格画像：</strong></p>
+                <p>你是看了《一人之下》《魔道祖师》后入坑的「修行者」。你相信自己也拥有「炁」，幻想着能施展「雷法」「金光咒」。你的QQ签名可能是「天地玄宗，万炁本根」，你的中二病已经病入膏肓，但你乐在其中。</p>
+                <p><strong>典型特征：</strong></p>
+                <p>• 说话经常带动漫里的台词<br>
+                • 相信世界上有异人/超能力者<br>
+                • 可能会买一些「法器」周边<br>
+                • 幻想自己觉醒后大杀四方</p>
+                <p><strong>给你的建议：</strong></p>
+                <p>中二不是病，犯起来真要命。喜欢动漫没问题，但别把虚构当现实。真正的玄学是严谨的学问，不是喊几句咒语就能飞升。醒醒吧，该写作业/上班了。</p>`
+            },
+            jiaozhu: {
+                name: "教主",
+                english: "Charisma Cult Leader (CCL) - 魅力型教主",
+                desc: `<p><strong>人格画像：</strong></p>
+                <p>你是天生的「精神领袖」，擅长收拢人心、建立组织。你的群里有几百号「善信」，你的课有几千人在线听。你深谙「培养善信」之道，尤其是女善信。你的「法门」可能东拼西凑，但你的营销绝对一流。</p>
+                <p><strong>典型特征：</strong></p>
+                <p>• 擅长演讲，口才了得<br>
+                • 有固定的「弟子」群体，等级分明<br>
+                • 经常举办线下活动，收徒费、课程费、供养费样样精通<br>
+                • 善于包装自己的「神迹」和「感应」</p>
+                <p><strong>给你的建议：</strong></p>
+                <p>权力越大，责任越大。如果你真有本事，请用来帮人；如果只是敛财，请好自为之。记住，出来混迟早要还的，法律的眼睛是雪亮的。</p>`
+            },
+            segui: {
+                name: "色鬼",
+                english: "Horny Practitioner (HP) - 好色修行者",
+                desc: `<p><strong>人格画像：</strong></p>
+                <p>你学玄学的动机可能不太纯。你混迹于各种玄学群，不是为了学习，而是为了「结缘」。你对「双修」特别感兴趣，对女善信特别热情。你的「修行」可能主要在深夜进行，对象主要是手机里的图片。</p>
+                <p><strong>典型特征：</strong></p>
+                <p>• 加群第一件事是看有没有女生<br>
+                • 喜欢私信女群友「交流修行心得」<br>
+                • 对「双修」「采补」等话题异常热衷<br>
+                • 可能收藏了很多「密宗」图片</p>
+                <p><strong>给你的建议：</strong></p>
+                <p>色字头上一把刀，修行路上第一关就是「戒色」。如果你管不住自己，就别糟蹋玄学这个圈子。建议先去修身养性，别打着修行的名义耍流氓。</p>`
+            },
+            fengshui: {
+                name: "疯水大师",
+                english: "Feng Shui Freak (FSF) - 风水魔怔人",
+                desc: `<p><strong>人格画像：</strong></p>
+                <p>你是「风水决定论」的忠实信徒。事业不顺？肯定是办公室风水不好！感情不和？一定是床头朝向不对！身体不好？绝对是家里煞气太重！你的世界里没有偶然，一切都是风水的安排。你走到哪看到哪，到处给人「指点」。</p>
+                <p><strong>典型特征：</strong></p>
+                <p>• 去任何场所第一反应是看风水布局<br>
+                • 家里摆满了各种化煞物品<br>
+                • 口头禅「你这个房子风水不好」<br>
+                • 搬家、装修必须请风水先生</p>
+                <p><strong>给你的建议：</strong></p>
+                <p>风水是辅助，不是万能。与其整天纠结朝向摆件，不如多努力提升自己。人本身才是最好的风水，心正了，住哪都是福地。</p>`
+            },
+            gangtai: {
+                name: "港台大师",
+                english: "Fake HK Master (FHK) - 山寨港台大师",
+                desc: `<p><strong>人格画像：</strong></p>
+                <p>你深受港台玄学文化影响，说话带着一股「港味」。你喜欢用「磁场」「能量」「频率」这些词，你的穿着打扮精致得体，你的收费价格不菲。虽然可能连繁体字都认不全，但「港台大师」的人设你必须维持。</p>
+                <p><strong>典型特征：</strong></p>
+                <p>• 说话带港台腔，「你这样很机车耶」<br>
+                • 喜欢穿唐装、盘手串<br>
+                • 擅长包装，会讲「我在香港给明星看过...」<br>
+                • 收费比内地同行贵，因为「有港台背景」</p>
+                <p><strong>给你的建议：</strong></p>
+                <p>包装只是表面，真本事才是里子。与其学港台大师的腔调，不如学他们的专业精神。记住，装得了一时装不了一世。</p>`
+            },
+            nanchuan: {
+                name: "南传",
+                english: "Thai Amulet Bro (TAB) - 佛牌老哥",
+                desc: `<p><strong>人格画像：</strong></p>
+                <p>你是「南洋秘术」的爱好者，对泰国佛牌、下降头、养小鬼如数家珍。你的世界里充满了神秘的「南洋力量」，你相信「阿赞」比国内的道士更厉害。虽然可能连泰国都没去过，但你的「佛牌收藏」可以开个展览。</p>
+                <p><strong>典型特征：</strong></p>
+                <p>• 脖子上挂着各种佛牌、符管<br>
+                • 喜欢说「我在泰国认识一个阿赞...」<br>
+                • 对「情降」「招财」特别感兴趣<br>
+                • 相信「反噬」，但觉得自己能控制</p>
+                <p><strong>给你的建议：</strong></p>
+                <p>南洋术法水很深，小心被骗。很多所谓的「佛牌」是义乌批发的，所谓的「阿赞」是演员扮演的。与其追求神秘力量，不如脚踏实地做人。</p>`
+            },
+            zhengtan: {
+                name: "正坛正教",
+                english: "Lineage Snob (LS) - 法脉贵族",
+                desc: `<p><strong>人格画像：</strong></p>
+                <p>你是「正统」的捍卫者，对「师承」「法脉」有着近乎偏执的追求。你认为没有正统师承的都是野路子，你认为祖师的规矩不能改。你可能对自己的师父言听计从，对「异端」嗤之以鼻。「祖师爷不懂事，我来教祖师爷做人」是你的终极梦想。</p>
+                <p><strong>典型特征：</strong></p>
+                <p>• 张口闭口「我师父说」「祖师爷规定」<br>
+                • 对「法脉」「传承」极其看重<br>
+                • 看不起「自学成才」的野路子<br>
+                • 认为自己的门派是「最正统」的</p>
+                <p><strong>给你的建议：</strong></p>
+                <p>正统是好事，但别把形式当本质。祖师的规矩是为人服务的，不是束缚人的。真正的道，在于心正，而不在于师承多显赫。</p>`
+            },
+            donghua: {
+                name: "东华灵宝",
+                english: "Secret Lineage LARPer (SLL) - 秘传角色扮演",
+                desc: `<p><strong>人格画像：</strong></p>
+                <p>你是「真真相传」的传人，掌握着「世间罕见」的秘法。你的师承可能追溯到某位「隐世高人」，你的法门「自古单传」。虽然你可能连男朋友/女朋友都没有，但你在玄学圈里是「神秘的存在」。</p>
+                <p><strong>典型特征：</strong></p>
+                <p>• 说话神神秘秘，「这个不能说太细」<br>
+                • 喜欢暗示自己有「真传」<br>
+                • 可能真的是gay（开玩笑）<br>
+                • 对「秘法」「禁术」特别热衷</p>
+                <p><strong>给你的建议：</strong></p>
+                <p>真有本事就拿出来帮人，别整天神神秘秘。玄学不是用来装神弄鬼的，是用来济世利人的。记住，越神秘往往越心虚。</p>`
+            },
+            shoushi: {
+                name: "真正的手艺人",
+                english: "Actual Pro (AP) - 真·专业人士",
+                desc: `<p><strong>人格画像：</strong></p>
+                <p>你是玄学圈的一股清流，真正的「手艺人」。你不追求虚名，不炒作包装，只是默默地帮人解决问题。你可能没有华丽的头衔，但你有扎实的本事。你的客户主要是口碑介绍，你的收费公道合理。</p>
+                <p><strong>典型特征：</strong></p>
+                <p>• 话不多，但断事准<br>
+                • 不爱混群，不爱出风头<br>
+                • 有正经职业，玄学是副业或爱好<br>
+                • 对每一个案例都认真负责</p>
+                <p><strong>给你的建议：</strong></p>
+                <p>保持这份初心，不要被这个浮躁的圈子带偏。你的价值不需要头衔来证明，口碑就是最好的名片。继续精进，你会走得更远。</p>`
+            },
+            shushu: {
+                name: "术数大家",
+                english: "Divination Nerd (DN) - 占卜宅",
+                desc: `<p><strong>人格画像：</strong></p>
+                <p>你是「术数」的痴迷者，八字、紫微、六爻、奇门...你样样都学。你的书架上摆满了各种命理书籍，你的笔记写了几十本。你对「铁口直断」有着执着的追求，你的梦想是成为「神算子」。</p>
+                <p><strong>典型特征：</strong></p>
+                <p>• 对各种术数都有涉猎<br>
+                • 喜欢研究古籍，追求「古法」<br>
+                • 经常实践验证，积累经验<br>
+                • 对「算准」有着近乎偏执的追求</p>
+                <p><strong>给你的建议：</strong></p>
+                <p>术数是工具，不是目的。算得准只是基础，帮人解决问题才是关键。别陷入「技术炫技」的误区，记住「善易者不卜」的道理。</p>`
+            },
+            tianwen: {
+                name: "天文历法博士",
+                english: "Astro-Nerd (AN) - 天文宅",
+                desc: `<p><strong>人格画像：</strong></p>
+                <p>你是玄学圈的「学术派」，对天文历法、星象运行有着深入的研究。你可能真的有天文学背景，或者对古代历法如数家珍。你认为玄学必须建立在正确的天文基础之上，你对「伪科学玄学」嗤之以鼻。</p>
+                <p><strong>典型特征：</strong></p>
+                <p>• 说话充满专业术语<br>
+                • 对「真太阳时」「节气」特别较真<br>
+                • 可能真的懂天文历法<br>
+                • 喜欢纠正别人的「常识性错误」</p>
+                <p><strong>给你的建议：</strong></p>
+                <p>学术精神值得敬佩，但别忘了玄学的本质是为人服务。过于较真可能会失去实用性，找到学术与实践的平衡点，你会更受欢迎。</p>`
+            },
+            yanggu: {
+                name: "养蛊大师",
+                english: "Chaos Agent (CA) - 混乱制造者",
+                desc: `<p><strong>人格画像：</strong></p>
+                <p>你是玄学圈的「搅屎棍」，各大群的「气氛组」。你不学无术，但擅长挑事引战。你喜欢在群里发一些有争议的言论，然后看大家吵起来。你的快乐建立在别人的愤怒之上，你是真正的「养蛊人」。</p>
+                <p><strong>典型特征：</strong></p>
+                <p>• 活跃于各大玄学群<br>
+                • 擅长「钓鱼」，发一些引战言论<br>
+                • 喜欢拱火，看别人吵架<br>
+                • 可能同时用几个小号互相配合</p>
+                <p><strong>给你的建议：</strong></p>
+                <p>闲得慌就去找个班上，别整天在网上当「搅屎棍」。这种行为很low，而且迟早会被踢出所有群。有这时间不如学点真本事。</p>`
+            },
+            jiucai: {
+                name: "韭菜",
+                english: "Walking ATM (WATM) - 人形提款机",
+                desc: `<p><strong>人格画像：</strong></p>
+                <p>你是玄学圈的「优质客户」，各大「大师」的最爱。你对玄学充满热情，但缺乏辨别能力。你拜过无数个师父，买过无数件法器，交过无数笔智商税。你的钱包是漏的，你的热情是满的，你是真正的「玄学韭菜」。</p>
+                <p><strong>典型特征：</strong></p>
+                <p>• 拜师学艺花了大几万，但什么都没学到<br>
+                • 家里堆满了各种「开光」物品<br>
+                • 经常被「大师」们的营销话术打动<br>
+                • 相信「贵的就是好的」「神秘的就是真的」</p>
+                <p><strong>给你的建议：</strong></p>
+                <p>热情是好事，但请带上脑子。玄学不是越贵越好，师父不是越多越好。在掏钱之前，先问问自己：我真的需要这个吗？这个「大师」真的靠谱吗？记住，真正的修行不需要花那么多钱。</p>`
+            }
+        };
+
+        let currentQuestion = 0;
+        let answers = [];
+        let scores = {};
+
+        Object.keys(resultTypes).forEach(key => {
+            scores[key] = 0;
+        });
+
+        function startQuiz() {
+            document.getElementById('homePage').style.display = 'none';
+            document.getElementById('quizPage').style.display = 'flex';
+            currentQuestion = 0;
+            answers = [];
+            Object.keys(resultTypes).forEach(key => {
+                scores[key] = 0;
+            });
+            showQuestion();
+        }
+
+        function showQuestion() {
+            const q = questions[currentQuestion];
+            document.getElementById('questionNumber').textContent = '问题 ' + (currentQuestion + 1);
+            document.getElementById('questionText').textContent = q.text;
+            
+            const optionsContainer = document.getElementById('optionsContainer');
+            optionsContainer.innerHTML = '';
+            
+            q.options.forEach((opt, index) => {
+                const div = document.createElement('div');
+                div.className = 'option';
+                div.textContent = opt.text;
+                div.onclick = function() { selectOption(index); };
+                if (answers[currentQuestion] === index) {
+                    div.classList.add('selected');
+                }
+                optionsContainer.appendChild(div);
+            });
+            
+            const progress = ((currentQuestion + 1) / questions.length) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+            document.getElementById('progressText').textContent = (currentQuestion + 1) + ' / ' + questions.length;
+            
+            document.getElementById('prevBtn').disabled = currentQuestion === 0;
+            document.getElementById('nextBtn').disabled = answers[currentQuestion] === undefined;
+            document.getElementById('nextBtn').textContent = currentQuestion === questions.length - 1 ? '查看结果' : '下一题';
+        }
+
+        function selectOption(index) {
+            answers[currentQuestion] = index;
+            
+            const options = document.querySelectorAll('.option');
+            options.forEach((opt, i) => {
+                opt.classList.toggle('selected', i === index);
+            });
+            
+            document.getElementById('nextBtn').disabled = false;
+            
+            // 自动进入下一题
+            setTimeout(() => {
+                if (currentQuestion < questions.length - 1) {
+                    currentQuestion++;
+                    showQuestion();
+                } else {
+                    calculateResult();
+                }
+            }, 300);
+        }
+
+        function nextQuestion() {
+            if (currentQuestion < questions.length - 1) {
+                currentQuestion++;
+                showQuestion();
+            } else {
+                calculateResult();
+            }
+        }
+
+        function prevQuestion() {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                showQuestion();
+            }
+        }
+
+        function calculateResult() {
+            Object.keys(resultTypes).forEach(key => {
+                scores[key] = 0;
+            });
+            
+            answers.forEach((answerIndex, questionIndex) => {
+                const option = questions[questionIndex].options[answerIndex];
+                if (option.scores) {
+                    Object.entries(option.scores).forEach(([type, score]) => {
+                        if (scores[type] !== undefined) {
+                            scores[type] += score;
+                        }
+                    });
+                }
+            });
+            
+            let maxScore = 0;
+            let resultType = '';
+            Object.entries(scores).forEach(([type, score]) => {
+                if (score > maxScore) {
+                    maxScore = score;
+                    resultType = type;
+                }
+            });
+            
+            showResult(resultType, maxScore);
+        }
+
+        function showResult(type, score) {
+            const result = resultTypes[type];
+            document.getElementById('quizPage').style.display = 'none';
+            document.getElementById('resultPage').style.display = 'flex';
+            
+            document.getElementById('resultType').textContent = result.name;
+            document.getElementById('resultEnglish').textContent = result.english;
+            document.getElementById('resultMatch').textContent = '匹配度: ' + Math.min(100, Math.round((score / 15) * 100)) + '%';
+            document.getElementById('resultDesc').innerHTML = result.desc;
+            document.getElementById('shareType').textContent = result.name;
+        }
+
+        function shareResult() {
+            const resultType = document.getElementById('resultType').textContent;
+            const shareText = `我在SGBTI神棍人格测试中测出了「${resultType}」，快来测测你是什么神棍类型！https://chic-syrniki-7f3af6.netlify.app`;
+            
+            if (navigator.share) {
+                navigator.share({
+                    title: 'SGBTI神棍人格测试',
+                    text: shareText,
+                    url: 'https://chic-syrniki-7f3af6.netlify.app'
+                }).catch(err => console.log('分享失败', err));
+            } else {
+                copyToClipboard(shareText);
+                showToast('分享文案已复制到剪贴板');
+            }
+        }
+
+        function copyLink() {
+            const resultType = document.getElementById('resultType').textContent;
+            const shareText = `我在SGBTI神棍人格测试中测出了「${resultType}」，快来测测你是什么神棍类型！https://chic-syrniki-7f3af6.netlify.app`;
+            copyToClipboard(shareText);
+            showToast('链接已复制到剪贴板');
+        }
+
+        function copyToClipboard(text) {
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(text);
+            } else {
+                const textarea = document.createElement('textarea');
+                textarea.value = text;
+                document.body.appendChild(textarea);
+                textarea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textarea);
+            }
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 2000);
+        }
+
+        function restartQuiz() {
+            currentQuestion = 0;
+            answers = [];
+            Object.keys(resultTypes).forEach(key => {
+                scores[key] = 0;
+            });
+            document.getElementById('resultPage').style.display = 'none';
+            document.getElementById('homePage').style.display = 'flex';
+        }
+
+        function showTypes() {
+            document.getElementById('homePage').style.display = 'none';
+            document.getElementById('resultPage').style.display = 'none';
+            document.getElementById('typesPage').style.display = 'flex';
+            
+            const grid = document.getElementById('typesGrid');
+            grid.innerHTML = '';
+            
+            Object.entries(resultTypes).forEach(([key, type]) => {
+                const card = document.createElement('div');
+                card.className = 'type-card';
+                card.innerHTML = `
+                    <h4>${type.name}</h4>
+                    <div class="type-en">${type.english.split(' - ')[0]}</div>
+                `;
+                card.onclick = () => showTypeDetail(key);
+                grid.appendChild(card);
+            });
+        }
+
+        function showTypeDetail(typeKey) {
+            const type = resultTypes[typeKey];
+            document.getElementById('detailTitle').textContent = type.name;
+            document.getElementById('detailEnglish').textContent = type.english;
+            document.getElementById('detailDesc').innerHTML = type.desc;
+            document.getElementById('typeDetailModal').style.display = 'block';
+        }
+
+        function closeModal() {
+            document.getElementById('typeDetailModal').style.display = 'none';
+        }
+
+        function goBack() {
+            document.getElementById('typesPage').style.display = 'none';
+            if (answers.length > 0) {
+                document.getElementById('resultPage').style.display = 'flex';
+            } else {
+                document.getElementById('homePage').style.display = 'flex';
+            }
+        }
+
+        // 点击模态框外部关闭
+        document.getElementById('typeDetailModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+    </script>
+</body>
+</html>
